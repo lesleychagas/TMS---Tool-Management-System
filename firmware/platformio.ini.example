@@ -1,0 +1,9 @@
+; Referência de configuração — não é um projeto ativo.
+; Confirmar placa e framework antes de criar platformio.ini.
+;
+; [env:tms]
+; platform = platformio/espressif32@VERSAO_VALIDADA
+; board = ID_EXATO_DA_PLACA
+; framework = FRAMEWORK_ESCOLHIDO
+;
+; Nenhuma porta serial, pinagem, carga ou comando de upload definido.

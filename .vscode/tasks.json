@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TMS: visualizar protótipo PWA",
+      "type": "shell",
+      "command": "node",
+      "args": ["pwa/server.cjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "TMS: compilar firmware ESP32",
+      "type": "process",
+      "command": "${env:USERPROFILE}/.platformio/penv/Scripts/platformio.exe",
+      "args": ["run", "--project-dir", "firmware"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "TMS: iniciar API em memória",
+      "type": "shell",
+      "command": "node",
+      "args": ["backend/src/server.js", "--memory"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "TMS: testar API",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["test"],
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "problemMatcher": []
+    }
+  ]
+}

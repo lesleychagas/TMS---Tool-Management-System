@@ -1,0 +1,25 @@
+'use strict';
+let loans=[],movementsReady=false,pendingMovement=null;
+function movementView(){
+  if(!movementsReady)return head('Retirada e devolução','Movimentações ainda não ativadas.')+'<section class="panel"><p>Solicite ao responsável a ativação desta funcionalidade. Os cadastros continuam disponíveis.</p></section>';
+  const admin=authUser.role==='admin',open=loans.filter(l=>l.remainingQuantity>0),closed=loans.filter(l=>!l.remainingQuantity);
+  const available=items.filter(i=>i.availableQuantity>0&&drawers.find(d=>d.id===i.drawerId)?.status==='available');
+  const pending=pendingMovement?`<section class="notice" role="status"><p>${esc(pendingMovement.summary)}</p><p>${saving?'Aguarde a confirmação.':'Resultado não confirmado. Tente novamente para confirmar este envio sem duplicá-lo. Não faça um novo registro da mesma operação.'}</p><button class="button" id="retry-movement" ${saving?'disabled':''}>Tentar novamente</button></section>`:'';
+  const withdraw=admin&&!pendingMovement?`<section class="panel"><h2>Registrar retirada</h2><p>Responsável: <strong>${esc(authUser.username)}</strong>. Registre somente o que foi retirado manualmente.</p>${available.length?`<form id="loan-form"><div class="form-grid"><label class="field">Item<select name="itemId">${available.map(i=>`<option value="${i.id}">${esc(i.code)} · ${esc(i.name)} · ${i.availableQuantity} disponíveis</option>`).join('')}</select></label><label class="field">Quantidade<input name="quantity" type="number" inputmode="numeric" min="1" max="${available[0].availableQuantity}" value="1" required></label></div><p class="footnote">A confirmação altera apenas os registros do sistema. Não libera nenhuma fechadura.</p><button class="button primary" type="submit" ${saving?'disabled':''}>Confirmar retirada manual</button></form>`:'<p>Nenhum item disponível para retirada. Verifique o estoque e a situação administrativa das gavetas.</p>'}</section>`:'';
+  const card=l=>`<article class="drawer-card"><header><strong>Empréstimo #${l.id}</strong>${badge(l.remainingQuantity?'Em aberto':'Devolvido')}</header><h3>${esc(l.itemName)}</h3><p>${esc(l.itemCode)} · Gaveta ${num(l.drawerId)}</p><p>Responsável: <strong>${esc(l.username)}</strong><br>Retirado: ${l.quantity} · Devolvido: ${l.returnedQuantity}<br><strong>Pendente: ${l.remainingQuantity}</strong><br>${esc(new Date(l.createdAt).toLocaleString('pt-BR'))}</p>${admin&&l.userId===authUser.id&&l.remainingQuantity&&!pendingMovement?`<form class="return-form" data-loan="${l.id}"><label class="field">Quantidade a devolver<input name="quantity" type="number" inputmode="numeric" min="1" max="${l.remainingQuantity}" value="${l.remainingQuantity}" required></label><button class="button" type="submit" ${saving?'disabled':''}>Confirmar devolução manual</button></form>`:''}</article>`;
+  return head('Retirada e devolução','Controle contábil dos empréstimos, sem acionamento de hardware.')+'<div class="notice">Confira fisicamente os itens antes de registrar. A disponibilidade calculada não é uma leitura dos sensores. Devoluções podem ser parciais.</div>'+(!admin?'<p>Seu perfil permite somente consulta.</p>':'')+pending+withdraw+`<section class="panel"><h2>Empréstimos em aberto (${open.length})</h2><div class="grid-cards">${open.map(card).join('')||'<p>Nenhum empréstimo em aberto.</p>'}</div></section><section class="panel"><h2>Concluídos (${closed.length})</h2><div class="grid-cards">${closed.map(card).join('')||'<p>Nenhum empréstimo concluído.</p>'}</div></section>`;
+}
+function bindMovements(){
+  const form=document.querySelector('#loan-form');
+  if(form){form.elements.itemId.onchange=()=>{const item=items.find(i=>i.id===Number(form.elements.itemId.value));form.elements.quantity.max=item.availableQuantity;form.elements.quantity.value='1'};form.onsubmit=e=>{e.preventDefault();if(saving||loading||error||pendingMovement)return;const data=new FormData(form),itemId=Number(data.get('itemId')),quantity=Number(data.get('quantity')),item=items.find(i=>i.id===itemId);pendingMovement={route:'/loans',body:{itemId,quantity,requestId:crypto.randomUUID()},summary:`Retirada: ${quantity} × ${item.name}`};sendMovement()}}
+  document.querySelectorAll('.return-form').forEach(form=>form.onsubmit=e=>{e.preventDefault();if(saving||loading||error||pendingMovement)return;const loanId=Number(form.dataset.loan),quantity=Number(new FormData(form).get('quantity'));pendingMovement={route:`/loans/${loanId}/returns`,body:{quantity,requestId:crypto.randomUUID()},summary:`Devolução: ${quantity} unidade(s) do empréstimo #${loanId}`};sendMovement()});
+  const retry=document.querySelector('#retry-movement');if(retry)retry.onclick=sendMovement;
+}
+async function sendMovement(){
+  if(!pendingMovement||saving||loading||!authUser||authUser.role!=='admin')return;
+  saving=true;render();let succeeded=false;
+  try{await api(pendingMovement.route,'POST',pendingMovement.body);pendingMovement=null;succeeded=true;toast('Movimentação registrada. Nenhum comando enviado à fechadura.')}
+  catch(e){if(e.status>=400&&e.status<500)pendingMovement=null;toast(e.message)}
+  finally{saving=false;render()}
+  if(succeeded)await refresh();
+}

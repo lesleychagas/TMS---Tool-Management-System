@@ -1,0 +1,20 @@
+'use strict';
+let managedUsers=[];
+function usersView(){
+  return head('Usuários','Gerencie contas e permissões de acesso ao TMS.')+`<section class="panel"><h2>Criar conta</h2><form id="user-create-form"><div class="form-grid"><label class="field">Usuário<input name="username" required minlength="3" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ex.: nome.sobrenome"></label><label class="field">Perfil<select name="role"><option value="viewer">Consulta</option><option value="admin">Administrador</option></select></label><label class="field">Senha inicial<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><label class="field">Confirmar senha<input name="confirmation" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label></div><p class="footnote">Usuário com 3 a 40 letras sem acento, números, ponto, hífen ou sublinhado. Senha com 12 a 128 caracteres. Consulta não permite registrar alterações ou movimentações.</p><p class="error" role="alert"></p><button class="button primary" type="submit" ${saving?'disabled':''}>Criar conta</button></form></section><section class="panel"><h2>Contas cadastradas (${managedUsers.length})</h2><p>Alterar perfil ou ativação encerra as sessões da conta. Usuários com empréstimos pendentes devem concluir as devoluções antes de perder acesso de escrita.</p><div class="grid-cards">${managedUsers.map(u=>`<article class="drawer-card" data-user="${u.id}"><header><strong>${esc(u.username)}</strong>${badge(u.active?'Ativo':'Desativado')}</header>${u.id===authUser.id?'<p>Sua conta · Administrador</p><p>Seu próprio acesso administrativo está protegido. Use outra conta administrativa para alterá-lo.</p>':`<form class="user-access-form" data-id="${u.id}" data-role="${u.role}" data-active="${u.active}"><label class="field">Perfil<select name="role"><option value="viewer" ${u.role==='viewer'?'selected':''}>Consulta</option><option value="admin" ${u.role==='admin'?'selected':''}>Administrador</option></select></label><label class="field">Situação<select name="active"><option value="true" ${u.active?'selected':''}>Ativo</option><option value="false" ${!u.active?'selected':''}>Desativado</option></select></label><p class="error" role="alert"></p><button class="button" type="submit" ${saving?'disabled':''}>Salvar acesso</button></form>`}</article>`).join('')}</div></section>`;
+}
+function bindUsers(){
+  const create=document.querySelector('#user-create-form');
+  if(create)create.onsubmit=e=>{e.preventDefault();if(saving||loading||error)return;const data=Object.fromEntries(new FormData(create));if(data.password!==data.confirmation){create.querySelector('[role=alert]').textContent='As senhas não coincidem.';return}delete data.confirmation;saveAccount(create,'/users','POST',data)};
+  document.querySelectorAll('.user-access-form').forEach(form=>form.onsubmit=e=>{e.preventDefault();if(saving||loading||error)return;const data=new FormData(form);saveAccount(form,`/users/${form.dataset.id}`,'PUT',{role:data.get('role'),active:data.get('active')==='true',expectedRole:form.dataset.role,expectedActive:form.dataset.active==='true'})});
+}
+async function saveAccount(form,route,method,body){
+  if(!authUser||authUser.role!=='admin'||saving||loading)return;
+  saving=true;const button=form.querySelector('[type=submit]');button.disabled=true;form.querySelector('[role=alert]').textContent='';
+  for(const id of ['refresh','logout']){const el=document.getElementById(id);if(el)el.disabled=true}
+  let succeeded=false;
+  try{await api(route,method,body);succeeded=true;toast(method==='POST'?'Conta criada.':'Acesso atualizado. Sessões anteriores encerradas quando houve mudança.')}
+  catch(e){if(form.isConnected)form.querySelector('[role=alert]').textContent=e.message;else toast(e.message)}
+  finally{saving=false;button.disabled=false;if(method==='POST'){form.elements.password.value='';form.elements.confirmation.value=''}for(const id of ['refresh','logout']){const el=document.getElementById(id);if(el)el.disabled=false}}
+  if(succeeded)await refresh();
+}
