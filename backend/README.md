@@ -1,4 +1,6 @@
-﻿# API TMS — execução local
+# API TMS — execução local
+
+Recuperação local de senha: com todas as instâncias da API paradas, execute na raiz em PowerShell interativo: & "C:\Program Files\nodejs\node.exe" --env-file=backend/.env backend/scripts/reset-password.js lesle. Nova senha e confirmação ocultas, 12–128 caracteres. Preserva perfil, ativação e cadastros. Atualiza somente hash e registra user.password_reset_local (ator NULL) na mesma transação; falha reverte. Porta PORT reservada durante o comando; parar também cópias em outras portas. Reiniciar a API encerra sessões antigas. Sem migração ou HTTP. O acesso ao terminal/configuração privada MySQL autoriza a operação. Ver [procedimento](../README.md#recuperar-senha-de-uma-conta-existente).
 
 Backend Node.js/JavaScript com MySQL, login real e auditoria; PWA conectado por proxy local. Empréstimos e devoluções manuais implementados no incremento aprovado; nenhum comando de hardware. Ver [movimentações](../docs/movimentacoes.md).
 

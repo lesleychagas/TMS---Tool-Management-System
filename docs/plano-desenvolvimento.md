@@ -1,5 +1,7 @@
 # Plano de desenvolvimento
 
+Marco de 10/12/2026: recuperação local por CLI autorizada e implementada, com senha oculta, reserva da porta para exigir API parada e auditoria transacional. Sem migração ou endpoint HTTP. 53 testes passaram; rollback SQL validado com conexão simulada. Nenhuma senha real alterada. Pendente execução pessoal e validação do login. Ver [procedimento](../README.md#recuperar-senha-de-uma-conta-existente). Não avançar outros incrementos ou hardware.
+
 ## Pausa de 05/12/2026 — pronto para retomada
 
 Usuário confirmou que a gestão de usuários funcionou e pediu salvar o contexto antes de desligar. Incremento aprovado; revisão não está mais pendente. Ler [retomada](retomada.md) antes do próximo trabalho. Próximo incremento ainda não escolhido: propor relatórios ou validação da instalação do PWA e aguardar aprovação. Hardware segue adiado. Não reaplicar migrações, recriar conta ou repetir testes sem necessidade. Este marco substitui as pendências de revisão abaixo.

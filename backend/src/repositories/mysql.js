@@ -61,6 +61,13 @@ export class MysqlRepository {
     const [result] = await this.pool.execute('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)', [username, passwordHash, role]);
     return { id: result.insertId, username, role };
   }
+  // Recuperação local, somente dentro de withAudit e com a API parada.
+  async resetPassword(username, passwordHash) {
+    const [rows] = await this.pool.execute('SELECT id FROM users WHERE username = ? FOR UPDATE', [username]);
+    if (!rows.length) throw new Error('Usuário não encontrado; nenhum dado alterado.');
+    await this.pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, rows[0].id]);
+    return { id: rows[0].id };
+  }
   async audit(actorId, action, resource, resourceId) {
     await this.pool.execute('INSERT INTO audit_events (actor_id, action, resource, resource_id) VALUES (?, ?, ?, ?)', [actorId, action, resource, resourceId]);
   }

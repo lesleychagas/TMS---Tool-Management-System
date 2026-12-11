@@ -1,5 +1,7 @@
 # Gestão de usuários pela interface
 
+Atualização de 10/12/2026: recuperação de senha disponível somente pelo terminal local, com API parada, senha oculta e auditoria atômica. Sem redefinição por HTTP. Preserva perfil, ativação e cadastros. Ver [procedimento](../README.md#recuperar-senha-de-uma-conta-existente).
+
 Incremento autorizado após a aprovação das movimentações. Mesma arquitetura Node.js/MySQL/PWA; hardware e rede externa continuam fora do escopo. Reutiliza users/audit_events da migração 002: não há nova migração ou conta padrão.
 
 ## Funcionalidades

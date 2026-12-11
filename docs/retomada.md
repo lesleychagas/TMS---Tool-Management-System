@@ -1,5 +1,7 @@
 # Retomada do TMS
 
+Atualização de 10/12/2026: usuário autorizou recuperação local de senha após dificuldade de login. CLI implementado; ver [procedimento](../README.md#recuperar-senha-de-uma-conta-existente). API e outras cópias devem estar paradas; porta reservada durante o comando. Nova senha/confirmacão ocultas, 12–128 caracteres. Atualiza somente hash com auditoria transacional, ator NULL. Nenhuma senha real alterada pelo agente, nenhuma migração ou conta nova. 53 testes passaram; recuperação SQL validada com conexão simulada, não no MySQL real. Pendente usuário executar o comando, reiniciar API/PWA e confirmar login. Não solicitar senha na conversa. Hardware e outros incrementos seguem fora do escopo.
+
 'vamos continuar'
 Atualizado em **05/12/2026**, após o usuário confirmar que a gestão de usuários funcionou e pedir para salvar o contexto antes de desligar o computador.
 

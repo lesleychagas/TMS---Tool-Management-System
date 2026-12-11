@@ -1,5 +1,7 @@
 # Histórico de desenvolvimento
 
+2026-12-10 — Diagnóstico: API/PWA parados; iniciados e verificados saúde MySQL e tela de login. Usuário relatou senha recusada e aprovou recuperação local. Implementado CLI com senha/confirmacão ocultas, scrypt existente, usuário existente obrigatório, UPDATE exclusivo de hash e auditoria user.password_reset_local (ator NULL) na mesma transação. Reserva porta da API; exige parar todas as instâncias para encerrar sessões antigas. Sem migração ou HTTP. Evento traduzido na interface; prompt compartilhado recebeu mensagem de cancelamento neutra. 53 testes passaram, cinco novos cobrindo cancelamento/validação, hash/auditoria, SQL/rollback simulado, porta ocupada e execução sem TTY. Não executada recuperação no banco real. Pendente usuário redefinir e validar login.
+
 ## 2026-12-03 — Etapa 1: planejamento e estrutura
 
 - Lidas as instruções completas de AGENTS.md em UTF-8.

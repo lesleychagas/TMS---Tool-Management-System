@@ -10,7 +10,7 @@ export function passwordPrompt(input = process.stdin, display = process.stdout) 
   const rl = createInterface({ input, output, terminal: Boolean(input.isTTY) });
   rl.on('close', () => {
     closed = true;
-    if (pending) pending(new Error('Entrada encerrada. Nenhum usuário foi criado; execute novamente em um terminal interativo.'));
+    if (pending) pending(new Error('Entrada encerrada. Operação cancelada; execute novamente em um terminal interativo.'));
   });
   rl.on('SIGINT', () => rl.close());
   return {
